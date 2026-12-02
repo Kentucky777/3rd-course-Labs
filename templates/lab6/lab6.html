@@ -2,10 +2,53 @@
 
 {% block lab %}Лабораторная 6{% endblock %}
 
+{% block style %}
+<style>
+    .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid #ccc;
+        border-top-color: #333;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        vertical-align: middle;
+        margin-left: 6px;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
 
 {% block script %}
 <script>
+function setButtonLoading(button, isLoading) {
+    if (!button) return;
+    if (isLoading) {
+        button.disabled = true;
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner';
+        button.appendChild(spinner);
+    } else {
+        button.disabled = false;
+        const spinner = button.querySelector('.spinner');
+        if (spinner) {
+            spinner.remove();
+        }
+    }
+}
+
 function getOfficeList(){
+    const loader = document.getElementById('list-loader');
+    if (loader) loader.style.display = 'inline-block';
+
     const url = '/lab6/json-rpc-api/';
     const json = {
         'jsonrpc': '2.0',
@@ -18,9 +61,16 @@ function getOfficeList(){
         body: JSON.stringify(json)
     })
     .then(function(response){
-        return response.json()
+        return response.json();
     })
     .then(function(data){
+        if (loader) loader.style.display = 'none';
+
+        if (data.error) {
+            alert(`Ошибка ${data.error.code}: ${data.error.message}`);
+            return;
+        }
+
         const office_list = data.result.offices;
         const current_login = data.result.login;
         const ul = document.getElementById('office-list');
@@ -31,35 +81,41 @@ function getOfficeList(){
         for(let i = 0; i < office_list.length; i++){
             const office = office_list[i];
             const li = document.createElement('li');
-            li.innerText = `${office.number}: ${office.tenant || 'свободен'}  - ${office.price} руб.`;
+            li.innerText = `${office.number}: ${office.tenant || 'свободен'} — ${office.price} руб. `;
 
-            if (current_login && office.tenant === current_login){
+            if (current_login && office.tenant === current_login) {
                 totalCost += office.price;
             }
+
             const bookingButton = document.createElement('button');
             bookingButton.innerText = 'зарезервировать';
-            bookingButton.onclick = function() {booking(office.number)};
+            bookingButton.onclick = function() { booking(office.number, bookingButton); };
             li.appendChild(bookingButton);
 
             const cancelButton = document.createElement('button');
             cancelButton.innerText = 'освободить';
-            cancelButton.onclick = function() {cancellation(office.number)};
+            cancelButton.onclick = function() { cancellation(office.number, cancelButton); };
             li.appendChild(cancelButton);
 
             ul.appendChild(li);
         }
 
         const totalDiv = document.getElementById('total-cost');
-        if (current_login){
+        if (current_login) {
             totalDiv.innerText = `Общая стоимость вашей аренды: ${totalCost} руб.`;
-        }
-        else{
+        } else {
             totalDiv.innerText = 'Авторизуйтесь, чтобы увидеть стоимость вашей аренды.';
         }
+    })
+    .catch(function(){
+        if (loader) loader.style.display = 'none';
+        alert('Ошибка соединения с сервером');
     });
 }
 
-function booking(officeNumber){
+function booking(officeNumber, button){
+    setButtonLoading(button, true);
+
     const url = '/lab6/json-rpc-api/';
     const json = {
         'jsonrpc': '2.0',
@@ -73,27 +129,38 @@ function booking(officeNumber){
         body: JSON.stringify(json)
     })
     .then(function(response){
-        return response.json()
+        return response.json();
     })
     .then(function(data){
+        setButtonLoading(button, false);
         if (data.error){
             switch(data.error.code){
-                case 1:
+                case -32001:
                     alert('Вы не авторизованы, пожалуйста, авторизуйтесь');
                     break;
-                case 2:
+                case -32002:
                     alert('Офис уже арендуется');
                     break;
+                case -32602:
+                    alert('Некорректный номер офиса');
+                    break;
+                default:
+                    alert(`Ошибка (${data.error.code}): ${data.error.message}`);
             }
         }
         else{
-            document.getElementById('office-list').innerHTML = '';
             getOfficeList();
         }
+    })
+    .catch(function(){
+        setButtonLoading(button, false);
+        alert('Ошибка сети');
     });
 }
 
-function cancellation(officeNumber){
+function cancellation(officeNumber, button){
+    setButtonLoading(button, true);
+
     const url = '/lab6/json-rpc-api/';
     const json = {
         'jsonrpc': '2.0',
@@ -107,26 +174,35 @@ function cancellation(officeNumber){
         body: JSON.stringify(json)
     })
     .then(function(response){
-        return response.json()
+        return response.json();
     })
     .then(function(data){
+        setButtonLoading(button, false);
         if (data.error){
             switch(data.error.code){
-                case 1:
+                case -32001:
                     alert('Вы не авторизованы, пожалуйста, авторизуйтесь');
                     break;
-                case 3:
+                case -32003:
                     alert('Офис не арендован');
                     break;
-                case 4:
+                case -32004:
                     alert('Нельзя снять чужую аренду');
                     break;
+                case -32602:
+                    alert('Некорректный номер офиса');
+                    break;
+                default:
+                    alert(`Ошибка (${data.error.code}): ${data.error.message}`);
             }
         }
         else{
-            document.getElementById('office-list').innerHTML = '';
             getOfficeList();
         }
+    })
+    .catch(function(){
+        setButtonLoading(button, false);
+        alert('Ошибка сети');
     });
 }
 
@@ -136,8 +212,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 {% endblock %}
 
-{% block main%}
-    <h1>Список кабинетов</h1>
+{% block main %}
+    <h1>Список кабинетов <span id="list-loader" class="spinner" style="display: none;"></span></h1>
     <ul id="office-list"></ul>
     <div id="total-cost"></div>
 {% endblock %}
