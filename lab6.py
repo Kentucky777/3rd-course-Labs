@@ -40,7 +40,7 @@ def main():
 
 @lab6.route('/lab6/json-rpc-api/', methods=['POST'])
 def api():
-    data = request.get_json(silent=True)
+    data = request.get_json()
 
     if not isinstance(data, dict) or data.get('jsonrpc') != '2.0' or 'method' not in data:
         req_id = data.get('id') if isinstance(data, dict) else None

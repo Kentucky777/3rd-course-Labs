@@ -2,31 +2,6 @@
 
 {% block lab %}Лабораторная 6{% endblock %}
 
-{% block style %}
-<style>
-    .spinner {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border: 2px solid #ccc;
-        border-top-color: #333;
-        border-radius: 50%;
-        animation: spin 0.7s linear infinite;
-        vertical-align: middle;
-        margin-left: 6px;
-    }
-
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-
-    button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-</style>
-{% endblock %}
-
 {% block script %}
 <script>
 function setButtonLoading(button, isLoading) {
@@ -213,6 +188,28 @@ document.addEventListener('DOMContentLoaded', function(){
 {% endblock %}
 
 {% block main %}
+    <style>
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #ccc;
+            border-top-color: #333;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
     <h1>Список кабинетов <span id="list-loader" class="spinner" style="display: none;"></span></h1>
     <ul id="office-list"></ul>
     <div id="total-cost"></div>
