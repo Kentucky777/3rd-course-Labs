@@ -21,13 +21,21 @@ function getOfficeList(){
         return response.json()
     })
     .then(function(data){
-        const office_list = data.result;
+        const office_list = data.result.offices;
+        const current_login = data.result.login;
         const ul = document.getElementById('office-list');
+        ul.innerHTML = '';
+
+        let totalCost = 0;
+
         for(let i = 0; i < office_list.length; i++){
             const office = office_list[i];
             const li = document.createElement('li');
-            li.innerText = `${office.number}: ${office.tenant || 'свободен'} `;
+            li.innerText = `${office.number}: ${office.tenant || 'свободен'}  - ${office.price} руб.`;
 
+            if (current_login && office.tenant === current_login){
+                totalCost += office.price;
+            }
             const bookingButton = document.createElement('button');
             bookingButton.innerText = 'зарезервировать';
             bookingButton.onclick = function() {booking(office.number)};
@@ -39,6 +47,14 @@ function getOfficeList(){
             li.appendChild(cancelButton);
 
             ul.appendChild(li);
+        }
+
+        const totalDiv = document.getElementById('total-cost');
+        if (current_login){
+            totalDiv.innerText = `Общая стоимость вашей аренды: ${totalCost} руб.`;
+        }
+        else{
+            totalDiv.innerText = 'Авторизуйтесь, чтобы увидеть стоимость вашей аренды.';
         }
     });
 }
@@ -123,4 +139,5 @@ document.addEventListener('DOMContentLoaded', function(){
 {% block main%}
     <h1>Список кабинетов</h1>
     <ul id="office-list"></ul>
+    <div id="total-cost"></div>
 {% endblock %}
