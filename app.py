@@ -4,6 +4,7 @@ from lab2 import lab2
 from lab3 import lab3
 from lab4 import lab4
 from lab5 import lab5
+from lab6 import lab6
 from werkzeug.exceptions import HTTPException
 import datetime
 
@@ -13,6 +14,7 @@ app.register_blueprint(lab2)
 app.register_blueprint(lab3)
 app.register_blueprint(lab4)
 app.register_blueprint(lab5)
+app.register_blueprint(lab6)
 app.secret_key = 'секретный секрет'
 log = []
 date = None
@@ -177,7 +179,8 @@ def main():
         <a href="/lab2">Лабораторная 2</a><br>
         <a href="/lab3">Лабораторная 3</a><br>
         <a href="/lab4">Лабораторная 4</a><br>
-        <a href="/lab5">Лабораторная 5</a>
+        <a href="/lab5">Лабораторная 5</a><br>
+        <a href="/lab6">Лабораторная 6</a>
     </main>
     <footer>
         &copy; Байков Никита, ФБИ-41, 3 курс, 2026
