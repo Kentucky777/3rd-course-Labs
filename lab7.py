@@ -71,9 +71,13 @@ def del_film(id):
 
 @lab7.route('/lab7/rest-api/films/<int:id>', methods=['PUT'])
 def put_film(id):
+    if id < 0 or id > len(films) - 1:
+        abort(404)
     film = request.get_json()
     if film['description'] == '':
         return {'description': 'Заполните описание'}, 400
+    if film['title'] == '' and film['title_ru'] != '':
+        film['title'] = film['title_ru']
     films[id] = film
     return films[id]
 
@@ -83,5 +87,7 @@ def add_film():
     film = request.get_json()
     if film['description'] == '':
         return {'description': 'Заполните описание'}, 400
+    if film['title'] == '' and film['title_ru'] != '':
+        film['title'] = film['title_ru']
     films.append(film)
     return films
