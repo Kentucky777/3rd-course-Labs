@@ -1,93 +1,140 @@
+from datetime import datetime
 from flask import Blueprint, render_template, request, abort
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 lab7 = Blueprint('lab7', __name__)
+
+
+def db_connect():
+    conn = psycopg2.connect(
+        host='127.0.0.1',
+        database='nikita_baykov_knowledge_base',
+        user='nikita_baykov_knowledge_base',
+        password='123'
+    )
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    return conn, cur
+
+
+def db_close(conn, cur):
+    conn.commit()
+    cur.close()
+    conn.close()
+
+
+def validate_film(film):
+    errors = {}
+    current_year = datetime.now().year
+
+    title = film.get('title', '')
+    title_ru = film.get('title_ru', '')
+    description = film.get('description', '')
+
+    if title_ru == '':
+        errors['title_ru'] = 'Заполните русское название'
+
+    if title == '' and title_ru == '':
+        errors['title'] = 'Заполните оригинальное название'
+    elif title == '' and title_ru != '':
+        film['title'] = title_ru
+
+    try:
+        year = int(film.get('year', 0))
+        if year < 1895 or year > current_year:
+            errors['year'] = f'Год должен быть от 1895 до {current_year}'
+        else:
+            film['year'] = year
+    except (ValueError, TypeError):
+        errors['year'] = f'Год должен быть числом от 1895 до {current_year}'
+
+    if description == '':
+        errors['description'] = 'Заполните описание'
+    elif len(description) > 2000:
+        errors['description'] = 'Описание не должно превышать 2000 символов'
+
+    return errors
+
 
 @lab7.route('/lab7/')
 def main():
     return render_template('lab7/index.html')
 
 
-films = [
-    {
-        "title": "The Green Mile",
-        "title_ru": "Зеленая миля",
-        "year": 1999,
-        "description": "Пол Эджкомб — начальник блока смертников в тюрьме «Холодная гора», каждый из узников которого однажды проходит «зеленую милю» по пути к месту казни. "
-        "Пол повидал много заключённых за время работы, однако гигант Джон Коффи, обвинённый в страшном преступлении, стал одним из самых необычных обитателей блока."
-    },
-    {
-        "title": "The Shawshank Redemption",
-        "title_ru": "Побег из Шоушенка",
-        "year": 1994,
-        "description": "Бухгалтер Энди Дюфрейн обвинён в убийстве собственной жены и её любовника. Оказавшись в тюрьме под названием Шоушенк, он сталкивается с жестокостью и беззаконием, "
-        "но благодаря живому уму и стойкости находит способ выжить и не потерять надежду на свободу."
-    },
-    {
-        "title": "Intouchables",
-        "title_ru": "1+1",
-        "year": 2011,
-        "description": "Пострадав в результате несчастного случая, богатый аристократ Филипп нанимает в помощники человека, "
-        "который менее всего подходит для этой работы, — молодого жителя предместья Дрисса, только что освободившегося из тюрьмы. "
-        "Несмотря на разницу в происхождении, между ними завязывается настоящая дружба."
-    },
-    {
-        "title": "Interstellar",
-        "title_ru": "Интерстеллар",
-        "year": 2014,
-        "description": "Когда засуха, пыльные бури и вымирание растений приводят человечество к продовольственному кризису, "
-        "коллектив исследователей и учёных отправляется сквозь червоточину в путешествие, чтобы найти планету с подходящими для человечества условиями."
-    },
-    {
-        "title": "Forrest Gump",
-        "title_ru": "Форрест Гамп",
-        "year": 1994,
-        "description": "Сидя на автобусной остановке, Форрест Гамп — не очень умный, но добрый и открытый парень — рассказывает случайным встречным "
-        "историю своей необыкновенной жизни, в которой он сам того не желая оказывается участником ключевых событий в истории США."
-    },
-]
-
-
 @lab7.route('/lab7/rest-api/films/', methods=['GET'])
 def get_films():
+    conn, cur = db_connect()
+    cur.execute("SELECT id, title, title_ru, year, description FROM films ORDER BY id;")
+    films = cur.fetchall()
+    db_close(conn, cur)
     return films
 
 
 @lab7.route('/lab7/rest-api/films/<int:id>', methods=['GET'])
-def getfilm(id):
-    if id > len(films) - 1:
+def get_film(id):
+    conn, cur = db_connect()
+    cur.execute("SELECT id, title, title_ru, year, description FROM films WHERE id = %s;", (id,))
+    film = cur.fetchone()
+    db_close(conn, cur)
+
+    if not film:
         abort(404)
-    else:
-        return films[id]
+    return film
 
 
 @lab7.route('/lab7/rest-api/films/<int:id>', methods=['DELETE'])
 def del_film(id):
-    if id > len(films) - 1:
+    conn, cur = db_connect()
+    cur.execute("DELETE FROM films WHERE id = %s;", (id,))
+    deleted = cur.rowcount
+    db_close(conn, cur)
+
+    if deleted == 0:
         abort(404)
-    else:
-        del films[id]
-        return '', 204
+    return '', 204
 
 
 @lab7.route('/lab7/rest-api/films/<int:id>', methods=['PUT'])
 def put_film(id):
-    if id < 0 or id > len(films) - 1:
-        abort(404)
     film = request.get_json()
-    if film['description'] == '':
-        return {'description': 'Заполните описание'}, 400
-    if film['title'] == '' and film['title_ru'] != '':
-        film['title'] = film['title_ru']
-    films[id] = film
-    return films[id]
+    errors = validate_film(film)
+    if errors:
+        return errors, 400
+
+    conn, cur = db_connect()
+    cur.execute(
+        """
+        UPDATE films
+        SET title = %s, title_ru = %s, year = %s, description = %s
+        WHERE id = %s
+        RETURNING id, title, title_ru, year, description;
+        """,
+        (film['title'], film['title_ru'], film['year'], film['description'], id)
+    )
+    updated_film = cur.fetchone()
+    db_close(conn, cur)
+
+    if not updated_film:
+        abort(404)
+    return updated_film
 
 
 @lab7.route('/lab7/rest-api/films/', methods=['POST'])
 def add_film():
     film = request.get_json()
-    if film['description'] == '':
-        return {'description': 'Заполните описание'}, 400
-    if film['title'] == '' and film['title_ru'] != '':
-        film['title'] = film['title_ru']
-    films.append(film)
-    return films
+    errors = validate_film(film)
+    if errors:
+        return errors, 400
+
+    conn, cur = db_connect()
+    cur.execute(
+        """
+        INSERT INTO films (title, title_ru, year, description)
+        VALUES (%s, %s, %s, %s)
+        RETURNING id, title, title_ru, year, description;
+        """,
+        (film['title'], film['title_ru'], film['year'], film['description'])
+    )
+    new_film = cur.fetchone()
+    db_close(conn, cur)
+    return new_film, 201
