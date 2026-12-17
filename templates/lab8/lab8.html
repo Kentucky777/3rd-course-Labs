@@ -2,20 +2,21 @@
 
 {% block lab %}Лабораторная 8{% endblock %}
 
-{% block main%}
+{% block main %}
     <h1>База знаний</h1>
-    <div style="display:flex; gap: 15px; margin: 15 auto">
+    <div style="display:flex; gap: 15px; margin: 15px auto">
         <a href="/lab8/articles" class="btn"><button>Список статей</button></a>
         <a href="/lab8/public" class="btn"><button>Публичные статьи</button></a>
         <a href="/lab8/create" class="btn"><button>Создать статью</button></a>
         <a href="/lab8/users" class="btn"><button>Пользователи</button></a>
-        {% if login %}
+        {% if current_user.is_authenticated %}
             <a href="/lab8/profile" class="btn"><button>Профиль</button></a>
             <a href="/lab8/logout" class="btn"><button>Выйти</button></a>
+            <span>{{ current_user.login }}</span>
         {% else %}
             <a href="/lab8/login" class="btn"><button>Войти</button></a>
             <a href="/lab8/register" class="btn"><button>Регистрация</button></a>
+            <span>Anonymous</span>
         {% endif %}
-        <span>{{ login or 'Anonymous' }}</span>
     </div>
 {% endblock %}
