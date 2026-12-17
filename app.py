@@ -32,7 +32,7 @@ app.register_blueprint(lab5)
 app.register_blueprint(lab6)
 app.register_blueprint(lab7)
 app.register_blueprint(lab8)
-app.secret_key = 'секретный секрет'
+app.secret_key = 'super-secret'
 
 db_name = 'nikita_baykov_orm'
 db_user = 'nikita_baykov_orm'

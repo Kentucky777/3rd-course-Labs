@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 8{% endblock %}
+
+{% block main %}
+    <h1>Создание статьи</h1>
+    <form action="/lab8/create" method="post">
+        <div>
+            <label>Заголовок: <input type="text" name="title"></label>
+        </div>
+        <div>
+            <label>Текст статьи:<br>
+                <textarea name="article_text" rows="6" cols="50"></textarea>
+            </label>
+        </div>
+        <div>
+            <label><input type="checkbox" name="is_public"> Публичная</label>
+            <label><input type="checkbox" name="is_favorite"> Избранная</label>
+        </div>
+        {% if error %}<div style="color: red;">{{ error }}</div>{% endif %}
+        <button type="submit">Создать</button>
+    </form>
+{% endblock %}

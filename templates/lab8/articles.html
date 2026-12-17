@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 8{% endblock %}
+
+{% block main %}
+    <h1>Мои статьи</h1>
+    <a href="/lab8/create"><button>Создать статью</button></a>
+
+    {% if articles %}
+        {% for article in articles %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+                <h2>{{ article.title }}</h2>
+                {{ article.article_text }}
+                <p>
+                    {% if article.is_public %}Публичная{% else %}Приватная{% endif %}
+                    {% if article.is_favorite %} | Избранное{% endif %}
+                </p>
+                <a href="/lab8/edit/{{ article.id }}"><button>Редактировать</button></a>
+                <form action="/lab8/delete/{{ article.id }}" method="post" style="display:inline;">
+                    <button type="submit">Удалить</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        У вас пока нет статей.
+    {% endif %}
+{% endblock %}

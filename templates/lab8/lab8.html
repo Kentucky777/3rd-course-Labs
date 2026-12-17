@@ -8,9 +8,7 @@
         <a href="/lab8/articles" class="btn"><button>Список статей</button></a>
         <a href="/lab8/public" class="btn"><button>Публичные статьи</button></a>
         <a href="/lab8/create" class="btn"><button>Создать статью</button></a>
-        <a href="/lab8/users" class="btn"><button>Пользователи</button></a>
         {% if current_user.is_authenticated %}
-            <a href="/lab8/profile" class="btn"><button>Профиль</button></a>
             <a href="/lab8/logout" class="btn"><button>Выйти</button></a>
             <span>{{ current_user.login }}</span>
         {% else %}

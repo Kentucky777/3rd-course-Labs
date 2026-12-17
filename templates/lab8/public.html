@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 8{% endblock %}
+
+{% block main %}
+    <h1>Публичные статьи</h1>
+    {% if articles %}
+        {% for article in articles %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+                <h2>{{ article.title }}</h2>
+                {{ article.article_text }}
+            </div>
+        {% endfor %}
+    {% else %}
+        Публичных статей пока нет.
+    {% endif %}
+{% endblock %}
