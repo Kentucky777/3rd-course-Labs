@@ -1,6 +1,8 @@
 from flask import Flask, url_for, request, redirect, abort, render_template
 from flask_sqlalchemy import SQLAlchemy
 from db import db
+from db.models import users
+from flask_login import LoginManager
 from lab1 import lab1
 from lab2 import lab2
 from lab3 import lab3
@@ -13,6 +15,15 @@ from werkzeug.exceptions import HTTPException
 import datetime
 
 app = Flask(__name__)
+
+login_manager = LoginManager()
+login_manager.login_view = 'lab8.login'
+login_manager.init_app(app)
+
+@login_manager.user_loader
+def load_users(login_id):
+    return users.query.get(int(login_id))
+
 app.register_blueprint(lab1)
 app.register_blueprint(lab2)
 app.register_blueprint(lab3)
