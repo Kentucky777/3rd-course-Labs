@@ -1,10 +1,12 @@
 from flask import Blueprint, render_template, request, abort, redirect
+from sqlalchemy import or_, and_
 from werkzeug.security import check_password_hash, generate_password_hash
 from db import db
-from db.models import users, articles
+from db.models import users, articles, Logs
 from flask_login import login_user, login_required, current_user, logout_user
 
 lab8 = Blueprint('lab8', __name__)
+
 
 @lab8.route('/lab8/')
 def lab():
@@ -34,7 +36,9 @@ def register():
     db.session.add(new_user)
     db.session.commit()
 
-    login_user(new_user, remember=False)
+    login_user(new_user, remember = False)
+    db.session.add(Logs(login = new_user.login, action = 'Вход (регистрация)'))
+    db.session.commit()
     return redirect('/lab8/')
 
 
@@ -57,6 +61,8 @@ def login():
 
     if user and check_password_hash(user.password, password_form):
         login_user(user, remember = remember)
+        db.session.add(Logs(login = user.login, action = 'Вход'))
+        db.session.commit()
         return redirect('/lab8/')
 
     return render_template('lab8/login.html', error = 'Ошибка входа: логин и/или пароль неверны')
@@ -65,24 +71,65 @@ def login():
 @lab8.route('/lab8/logout')
 @login_required
 def logout():
+    db.session.add(Logs(login = current_user.login, action = 'Выход'))
+    db.session.commit()
     logout_user()
     return redirect('/lab8/')
+
+
+@lab8.route('/lab8/logs')
+@login_required
+def user_logs():
+    history = (
+        Logs.query
+        .filter_by(login = current_user.login)
+        .order_by(Logs.action_time.desc())
+        .all()
+    )
+    return render_template('lab8/logs.html', logs = history)
 
 
 @lab8.route('/lab8/articles')
 @login_required
 def article_list():
-    user_articles = articles.query.filter_by(login_id=current_user.id).all()
+    user_articles = articles.query.filter_by(login_id = current_user.id).all()
     return render_template('lab8/articles.html', articles = user_articles)
 
 
 @lab8.route('/lab8/public')
 def public_articles():
-    pub_articles = articles.query.filter_by(is_public=True).all()
-    return render_template('lab8/public.html', articles=pub_articles)
+    pub_articles = articles.query.filter_by(is_public = True).all()
+    return render_template('lab8/public.html', articles = pub_articles)
 
 
-@lab8.route('/lab8/create', methods=['GET', 'POST'])
+@lab8.route('/lab8/search', methods = ['GET'])
+def search_articles():
+    query = request.args.get('q', '').strip()
+    found_articles = []
+
+    if query:
+        if current_user.is_authenticated:
+            visibility_filter = or_(
+                articles.login_id == current_user.id,
+                articles.is_public == True
+            )
+        else:
+            visibility_filter = (articles.is_public == True)
+
+        found_articles = articles.query.filter(
+            and_(
+                visibility_filter,
+                or_(
+                    articles.title.ilike(f'%{query}%'),
+                    articles.article_text.ilike(f'%{query}%')
+                )
+            )
+        ).all()
+
+    return render_template('lab8/search.html', articles = found_articles, query = query)
+
+
+@lab8.route('/lab8/create', methods = ['GET', 'POST'])
 @login_required
 def create_article():
     if request.method == 'GET':
@@ -94,22 +141,22 @@ def create_article():
     is_favorite = bool(request.form.get('is_favorite'))
 
     if not title or not article_text:
-        return render_template('lab8/create.html', error='Заполните заголовок и текст статьи')
+        return render_template('lab8/create.html', error = 'Заполните заголовок и текст статьи')
 
     new_article = articles(
-        login_id=current_user.id,
-        title=title,
-        article_text=article_text,
-        is_public=is_public,
-        is_favorite=is_favorite,
-        likes=0
+        login_id = current_user.id,
+        title = title,
+        article_text = article_text,
+        is_public = is_public,
+        is_favorite = is_favorite,
+        likes = 0
     )
     db.session.add(new_article)
     db.session.commit()
     return redirect('/lab8/articles')
 
 
-@lab8.route('/lab8/edit/<int:article_id>', methods=['GET', 'POST'])
+@lab8.route('/lab8/edit/<int:article_id>', methods = ['GET', 'POST'])
 @login_required
 def edit_article(article_id):
     article = articles.query.filter_by(id = article_id, login_id = current_user.id).first()

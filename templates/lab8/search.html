@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 8{% endblock %}
+
+{% block main %}
+    <h1>Поиск по статьям</h1>
+
+    <form action="/lab8/search" method="get" style="margin-bottom: 20px;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Введите строку для поиска..." style="width: 300px;">
+        <button type="submit">Найти</button>
+    </form>
+
+    {% if query %}
+        {% if articles %}
+            <p>Найдено статей: {{ articles|length }}</p>
+            {% for article in articles %}
+                <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+                    <h2>{{ article.title }}</h2>
+                    <p>{{ article.article_text }}</p>
+                    <p>
+                        {% if article.is_public %}<i>Публичная</i>{% else %}<i>Приватная</i>{% endif %}
+                        {% if article.is_favorite %} | <b>Избранное</b>{% endif %}
+                    </p>
+                    {% if current_user.is_authenticated and article.login_id == current_user.id %}
+                        <a href="/lab8/edit/{{ article.id }}"><button>Редактировать</button></a>
+                        <form action="/lab8/delete/{{ article.id }}" method="post" style="display:inline;">
+                            <button type="submit">Удалить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>По запросу «{{ query }}» ничего не найдено.</p>
+        {% endif %}
+    {% else %}
+        <p>Введите слово или фразу, чтобы найти статьи.</p>
+    {% endif %}
+
+    <p><a href="/lab8/">На главную</a></p>
+{% endblock %}

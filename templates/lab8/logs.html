@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 8{% endblock %}
+
+{% block main %}
+    <h1>История входов</h1>
+
+    {% if logs %}
+        <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Дата и время</th>
+                    <th>Логин</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.action_time.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+                        <td>{{ log.login }}</td>
+                        <td>{{ log.action }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>История действий пока пуста.</p>
+    {% endif %}
+
+    <p><a href="/lab8/">На главную</a></p>
+{% endblock %}
