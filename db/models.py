@@ -22,3 +22,17 @@ class Logs(db.Model):
     login = db.Column(db.String(255), nullable=False)
     action = db.Column(db.String(50), nullable=False)
     action_time = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+
+class garlands(db.Model):
+    __tablename__ = 'garlands'
+
+    id = db.Column(db.Integer, primary_key=True)
+    login_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    title = db.Column(db.String(80), nullable=False)
+    bulbs_count = db.Column(db.Integer, nullable=False)
+    color_scheme = db.Column(db.String(40), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    is_public = db.Column(db.Boolean, nullable=False, default=True)
+
+    user = db.relationship('users', backref='garlands')
