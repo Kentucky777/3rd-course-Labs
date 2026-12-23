@@ -1,1 +1,118 @@
-Здесь будет задание от ИИ!
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 9{% endblock %}
+
+{% block script %}
+<script src="{{ url_for('static', filename='lab9/main.js') }}"></script>
+{% endblock %}
+
+{% block main %}
+<div class="lab9-page">
+    <div class="garland-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="lab9-hero">
+        <h1>Мастерская новогодних гирлянд</h1>
+        <p class="lab9-subtitle">
+            Единый реестр праздничных гирлянд. По правилам электробезопасности
+            на одной гирлянде допускается не более 36 лампочек.
+        </p>
+    </div>
+
+    <div class="user-bar">
+        <div class="user-status">
+            {% if current_user.is_authenticated %}
+                Пользователь: <strong>{{ current_user.login }}</strong>
+                <a class="nav-link" href="/lab8/logout">Выйти</a>
+            {% else %}
+                Статус: <strong>Гость</strong>
+                <a class="nav-link" href="/lab8/login">Войти</a>
+                <a class="nav-link" href="/lab8/register">Регистрация</a>
+            {% endif %}
+        </div>
+        {% if current_user.is_authenticated %}
+        <button type="button" class="btn btn-primary" onclick="addGarland()">
+            Добавить гирлянду
+        </button>
+        {% endif %}
+    </div>
+
+    <div id="page-error" class="page-error" hidden></div>
+
+    <div class="table-wrap">
+        <table class="garlands-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Лампочки</th>
+                    <th>Цветовая схема</th>
+                    <th>Описание</th>
+                    <th>Автор</th>
+                    <th>Видимость</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="garland-list"></tbody>
+        </table>
+    </div>
+
+    <div class="summary-bar">
+        <span>Показано гирлянд: <strong id="total-garlands">0</strong></span>
+        <span>Всего лампочек: <strong id="total-bulbs">0</strong></span>
+    </div>
+
+    <div id="garland-modal-overlay" class="modal-overlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <h2 id="modal-title">Добавить гирлянду</h2>
+            <input type="hidden" id="garland-id">
+
+            <div class="form-group">
+                <label for="garland-title">Название гирлянды:</label>
+                <input type="text" id="garland-title" maxlength="100" placeholder="Например: Звезда над кафедрой">
+                <div id="title-error" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="garland-bulbs">Количество лампочек (1–36):</label>
+                <input type="number" id="garland-bulbs" placeholder="От 1 до 36">
+                <div id="bulbs_count-error" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="garland-color">Цветовая схема:</label>
+                <select id="garland-color">
+                    <option value="">— Выберите схему —</option>
+                    <option value="Тёплый белый">Тёплый белый</option>
+                    <option value="Разноцветная">Разноцветная</option>
+                    <option value="Синий иней">Синий иней</option>
+                    <option value="Золотое сияние">Золотое сияние</option>
+                </select>
+                <div id="color_scheme-error" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="garland-description">Описание:</label>
+                <textarea id="garland-description" rows="4" placeholder="Где размещается и как оформлена гирлянда"></textarea>
+                <div id="description-error" class="error-message"></div>
+            </div>
+
+            <div class="form-group form-checkbox">
+                <label>
+                    <input type="checkbox" id="garland-public" checked>
+                    Публичная гирлянда
+                </label>
+            </div>
+
+            <div id="general-error" class="error-message"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="saveGarland()">Сохранить</button>
+                <button type="button" class="btn btn-secondary" onclick="hideModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
