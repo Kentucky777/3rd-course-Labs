@@ -328,7 +328,7 @@ def delete_own_account():
     return redirect(url_for('index'))
 
 
-@app.route('/ads/create', methods=['GET', 'POST'])
+@app.route('/posts/create', methods=['GET', 'POST'])
 @login_required
 def create_ad():
     if request.method == 'GET':
@@ -368,7 +368,7 @@ def create_ad():
     return redirect(url_for('index'))
 
 
-@app.route('/ads/<int:ad_id>/edit', methods=['GET', 'POST'])
+@app.route('/posts/<int:ad_id>/edit', methods=['GET', 'POST'])
 @login_required
 def edit_ad(ad_id):
     ad = db.session.get(RgzAd, ad_id)
@@ -424,7 +424,7 @@ def edit_ad(ad_id):
     return redirect(url_for('index'))
 
 
-@app.route('/ads/<int:ad_id>/delete', methods=['POST'])
+@app.route('/posts/<int:ad_id>/delete', methods=['POST'])
 @login_required
 def delete_ad(ad_id):
     ad = db.session.get(RgzAd, ad_id)

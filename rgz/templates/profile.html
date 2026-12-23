@@ -28,10 +28,10 @@
 {% if ads %}
     {% for ad in ads %}
         <article class="card">
-            <h3 class="ad-title">{{ ad.title }}</h3>
-            <p class="ad-date">{{ ad.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
-            <p class="ad-content">{{ ad.content }}</p>
-            <div class="ad-actions">
+            <h3 class="post-title">{{ ad.title }}</h3>
+            <p class="post-date">{{ ad.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            <p class="post-content">{{ ad.content }}</p>
+            <div class="post-actions">
                 <a class="btn btn-small btn-secondary" href="{{ url_for('edit_ad', ad_id=ad.id) }}">Редактировать</a>
                 <form class="inline-form" method="post" action="{{ url_for('delete_ad', ad_id=ad.id) }}"
                       data-confirm="Удалить объявление «{{ ad.title }}»?">
