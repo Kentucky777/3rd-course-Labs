@@ -11,6 +11,7 @@ from lab5 import lab5
 from lab6 import lab6
 from lab7 import lab7
 from lab8 import lab8
+from lab9 import lab9
 from werkzeug.exceptions import HTTPException
 import datetime
 
@@ -32,6 +33,7 @@ app.register_blueprint(lab5)
 app.register_blueprint(lab6)
 app.register_blueprint(lab7)
 app.register_blueprint(lab8)
+app.register_blueprint(lab9)
 app.secret_key = 'super-secret'
 
 db_name = 'nikita_baykov_orm'
@@ -210,7 +212,8 @@ def main():
         <a href="/lab5">Лабораторная 5</a><br>
         <a href="/lab6">Лабораторная 6</a><br>
         <a href="/lab7">Лабораторная 7</a><br>
-        <a href="/lab8">Лабораторная 8</a>
+        <a href="/lab8">Лабораторная 8</a><br>
+        <a href="/lab9">Лабораторная 9</a>
     </main>
     <footer>
         &copy; Байков Никита, ФБИ-41, 3 курс, 2026
