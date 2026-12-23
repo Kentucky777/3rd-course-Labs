@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Доска объявлений — Главная{% endblock %}
+
+{% block content %}
+<div class="page-top">
+    <h1>Список объявлений</h1>
+    {% if current_user.is_authenticated %}
+        <a class="btn btn-primary" href="{{ url_for('create_ad') }}">Добавить объявление</a>
+    {% endif %}
+</div>
+
+{% if not current_user.is_authenticated %}
+    <div class="info-box">
+        Чтобы видеть email авторов, создавать, редактировать и удалять объявления, пожалуйста,
+        <a href="{{ url_for('login') }}">войдите</a> или
+        <a href="{{ url_for('register') }}">зарегистрируйтесь</a>.
+    </div>
+{% endif %}
+
+{% if ads %}
+    {% for ad in ads %}
+        <article class="card">
+            <div class="ad-header">
+                <img class="avatar-sm" src="{{ url_for('static', filename=ad.author.avatar) }}" alt="Аватар">
+                <div class="ad-meta">
+                    <span class="ad-author">{{ ad.author.name }}</span>
+                    {% if current_user.is_authenticated %}
+                        <span class="author-email">Email: {{ ad.author.email }}</span>
+                    {% endif %}
+                    <span class="ad-date">
+                        {{ ad.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        {% if ad.updated_at %}
+                            (изменено {{ ad.updated_at.strftime('%d.%m.%Y %H:%M') }})
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <h2 class="ad-title">{{ ad.title }}</h2>
+            <p class="ad-content">{{ ad.content }}</p>
+
+            {% if current_user.is_authenticated and (ad.user_id == current_user.id or current_user.is_admin) %}
+                <div class="ad-actions">
+                    {% if ad.user_id == current_user.id %}
+                        <a class="btn btn-small btn-secondary" href="{{ url_for('edit_ad', ad_id=ad.id) }}">Редактировать</a>
+                    {% endif %}
+                    <form class="inline-form" method="post" action="{{ url_for('delete_ad', ad_id=ad.id) }}"
+                          data-confirm="Удалить объявление «{{ ad.title }}»?">
+                        <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                    </form>
+                </div>
+            {% endif %}
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p class="empty-state">Объявлений пока нет.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — Доска объявлений{% endblock %}
+
+{% block content %}
+<div class="page-top">
+    <h1>Мой профиль</h1>
+    <a class="btn btn-primary" href="{{ url_for('create_ad') }}">Новое объявление</a>
+</div>
+
+<div class="card">
+    <div class="profile-box">
+        <img class="avatar-lg" src="{{ url_for('static', filename=user.avatar) }}" alt="Аватар">
+        <div class="profile-details">
+            <p><strong>Имя:</strong> {{ user.name }}</p>
+            <p><strong>Логин:</strong> {{ user.login }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Роль:</strong> {% if user.is_admin %}Администратор{% else %}Пользователь{% endif %}</p>
+            {% if user.about %}
+                <p><strong>О себе:</strong> {{ user.about }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h2>Мои объявления ({{ ads|length }})</h2>
+
+{% if ads %}
+    {% for ad in ads %}
+        <article class="card">
+            <h3 class="ad-title">{{ ad.title }}</h3>
+            <p class="ad-date">{{ ad.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            <p class="ad-content">{{ ad.content }}</p>
+            <div class="ad-actions">
+                <a class="btn btn-small btn-secondary" href="{{ url_for('edit_ad', ad_id=ad.id) }}">Редактировать</a>
+                <form class="inline-form" method="post" action="{{ url_for('delete_ad', ad_id=ad.id) }}"
+                      data-confirm="Удалить объявление «{{ ad.title }}»?">
+                    <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                </form>
+            </div>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p class="empty-state">У вас пока нет объявлений.</p>
+    </div>
+{% endif %}
+
+<div class="card danger-zone">
+    <h2>Удаление аккаунта</h2>
+    {% if user.is_admin %}
+        <p class="subtitle">Учётная запись администратора не может быть удалена самостоятельно.</p>
+    {% else %}
+        <p class="subtitle">После удаления аккаунта все ваши объявления также будут удалены без возможности восстановления.</p>
+        <form method="post" action="{{ url_for('delete_own_account') }}"
+              data-confirm="Вы точно хотите удалить свой аккаунт и все ваши объявления?">
+            <button type="submit" class="btn btn-danger">Удалить мой аккаунт</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

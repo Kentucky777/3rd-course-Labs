@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Доска объявлений{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='main.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="site-title" href="{{ url_for('index') }}">Доска объявлений</a>
+            <nav class="site-nav">
+                <a href="{{ url_for('index') }}">Главная</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('create_ad') }}">Новое объявление</a>
+                    <a href="{{ url_for('profile') }}">Профиль</a>
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin_users') }}">Админ-панель</a>
+                    {% endif %}
+                    <span class="nav-user">({{ current_user.name }})</span>
+                    <a href="{{ url_for('logout') }}">Выход</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Вход</a>
+                    <a href="{{ url_for('register') }}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        Байков Никита Дмитриевич, ФБИ-41
+    </footer>
+</body>
+</html>

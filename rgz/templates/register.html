@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Доска объявлений{% endblock %}
+
+{% block content %}
+<div class="page-top">
+    <h1>Регистрация</h1>
+</div>
+
+<div class="card form-card">
+    {% if errors %}
+        <div class="error-box">
+            <ul>
+                {% for err in errors %}
+                    <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="login">Логин *</label>
+            <input type="text" id="login" name="login" value="{{ form_data.login }}" required>
+            <span class="field-hint">От 3 до 50 символов: только латинские буквы, цифры и знаки препинания.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" name="password" required>
+            <span class="field-hint">От 4 до 64 символов: только латинские буквы, цифры и знаки препинания.</span>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Имя *</label>
+            <input type="text" id="name" name="name" value="{{ form_data.name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" value="{{ form_data.email }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Выберите аватарку *</label>
+            <div class="avatar-choices">
+                {% for av in builtin_avatars %}
+                    <label class="avatar-choice">
+                        <input type="radio" name="avatar_choice" value="{{ av }}"
+                               {% if form_data.avatar_choice == av %}checked{% endif %}>
+                        <img class="avatar-sm" src="{{ url_for('static', filename=av) }}" alt="Аватар">
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="about">О себе (необязательно)</label>
+            <textarea id="about" name="about" rows="3">{{ form_data.about }}</textarea>
+            <span class="field-hint">До 500 символов.</span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            <a class="btn btn-secondary" href="{{ url_for('login') }}">Уже есть аккаунт</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
