@@ -5,6 +5,8 @@ const COLOR_SWATCH_CLASSES = {
     'Золотое сияние': 'swatch-gold',
 };
 
+let allGarlands = [];
+
 function clearErrors() {
     const ids = [
         'title-error',
@@ -52,6 +54,119 @@ function hideModal() {
     }
 }
 
+function renderGarlandTable() {
+    const colorFilterEl = document.getElementById('filter-color');
+    const visibilityFilterEl = document.getElementById('filter-visibility');
+    const selectedColor = colorFilterEl ? colorFilterEl.value : '';
+    const selectedVisibility = visibilityFilterEl ? visibilityFilterEl.value : 'all';
+
+    const filtered = allGarlands.filter(function (garland) {
+        if (selectedColor && garland.color_scheme !== selectedColor) {
+            return false;
+        }
+        if (selectedVisibility === 'public' && !garland.is_public) {
+            return false;
+        }
+        if (selectedVisibility === 'mine' && !garland.is_owner) {
+            return false;
+        }
+        return true;
+    });
+
+    const tbody = document.getElementById('garland-list');
+    tbody.innerHTML = '';
+
+    let totalBulbs = 0;
+
+    if (filtered.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'empty-row';
+        td.textContent = allGarlands.length === 0
+            ? 'Гирлянды пока не добавлены.'
+            : 'По выбранным фильтрам гирлянды не найдены.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    } else {
+        for (const garland of filtered) {
+            totalBulbs += Number(garland.bulbs_count) || 0;
+
+            const tr = document.createElement('tr');
+
+            const tdTitle = document.createElement('td');
+            tdTitle.className = 'cell-title';
+            tdTitle.textContent = garland.title;
+
+            const tdBulbs = document.createElement('td');
+            tdBulbs.className = 'cell-center';
+            tdBulbs.textContent = String(garland.bulbs_count);
+
+            const tdColor = document.createElement('td');
+            const colorWrap = document.createElement('span');
+            colorWrap.className = 'color-cell';
+            const dot = document.createElement('span');
+            dot.className = 'color-dot ' + (COLOR_SWATCH_CLASSES[garland.color_scheme] || '');
+            const colorLabel = document.createElement('span');
+            colorLabel.textContent = garland.color_scheme;
+            colorWrap.appendChild(dot);
+            colorWrap.appendChild(colorLabel);
+            tdColor.appendChild(colorWrap);
+
+            const tdDesc = document.createElement('td');
+            tdDesc.className = 'cell-desc';
+            tdDesc.textContent = garland.description;
+
+            const tdAuthor = document.createElement('td');
+            tdAuthor.textContent = garland.author;
+
+            const tdVisibility = document.createElement('td');
+            tdVisibility.className = 'cell-center';
+            const badge = document.createElement('span');
+            badge.className = 'badge ' + (garland.is_public ? 'badge-public' : 'badge-private');
+            badge.textContent = garland.is_public ? 'Публичная' : 'Личная';
+            tdVisibility.appendChild(badge);
+
+            const tdActions = document.createElement('td');
+            tdActions.className = 'cell-actions';
+            if (garland.is_owner) {
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn btn-small btn-edit';
+                editBtn.textContent = 'Редактировать';
+                editBtn.onclick = function () {
+                    editGarland(garland.id);
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-small btn-delete';
+                delBtn.textContent = 'Удалить';
+                delBtn.onclick = function () {
+                    deleteGarland(garland.id, garland.title);
+                };
+
+                tdActions.appendChild(editBtn);
+                tdActions.appendChild(delBtn);
+            } else {
+                tdActions.textContent = '—';
+            }
+
+            tr.appendChild(tdTitle);
+            tr.appendChild(tdBulbs);
+            tr.appendChild(tdColor);
+            tr.appendChild(tdDesc);
+            tr.appendChild(tdAuthor);
+            tr.appendChild(tdVisibility);
+            tr.appendChild(tdActions);
+            tbody.appendChild(tr);
+        }
+    }
+
+    document.getElementById('total-garlands').textContent = String(filtered.length);
+    document.getElementById('total-bulbs').textContent = String(totalBulbs);
+}
+
 function fillGarlandList() {
     clearPageError();
     fetch('/lab9/rest-api/garlands')
@@ -62,96 +177,8 @@ function fillGarlandList() {
             return response.json();
         })
         .then(function (garlands) {
-            const tbody = document.getElementById('garland-list');
-            tbody.innerHTML = '';
-
-            let totalBulbs = 0;
-
-            if (garlands.length === 0) {
-                const tr = document.createElement('tr');
-                const td = document.createElement('td');
-                td.colSpan = 7;
-                td.className = 'empty-row';
-                td.textContent = 'Гирлянды пока не добавлены.';
-                tr.appendChild(td);
-                tbody.appendChild(tr);
-            } else {
-                for (const garland of garlands) {
-                    totalBulbs += Number(garland.bulbs_count) || 0;
-
-                    const tr = document.createElement('tr');
-
-                    const tdTitle = document.createElement('td');
-                    tdTitle.className = 'cell-title';
-                    tdTitle.textContent = garland.title;
-
-                    const tdBulbs = document.createElement('td');
-                    tdBulbs.className = 'cell-center';
-                    tdBulbs.textContent = String(garland.bulbs_count);
-
-                    const tdColor = document.createElement('td');
-                    const colorWrap = document.createElement('span');
-                    colorWrap.className = 'color-cell';
-                    const dot = document.createElement('span');
-                    dot.className = 'color-dot ' + (COLOR_SWATCH_CLASSES[garland.color_scheme] || '');
-                    const colorLabel = document.createElement('span');
-                    colorLabel.textContent = garland.color_scheme;
-                    colorWrap.appendChild(dot);
-                    colorWrap.appendChild(colorLabel);
-                    tdColor.appendChild(colorWrap);
-
-                    const tdDesc = document.createElement('td');
-                    tdDesc.className = 'cell-desc';
-                    tdDesc.textContent = garland.description;
-
-                    const tdAuthor = document.createElement('td');
-                    tdAuthor.textContent = garland.author;
-
-                    const tdVisibility = document.createElement('td');
-                    tdVisibility.className = 'cell-center';
-                    const badge = document.createElement('span');
-                    badge.className = 'badge ' + (garland.is_public ? 'badge-public' : 'badge-private');
-                    badge.textContent = garland.is_public ? 'Публичная' : 'Личная';
-                    tdVisibility.appendChild(badge);
-
-                    const tdActions = document.createElement('td');
-                    tdActions.className = 'cell-actions';
-                    if (garland.is_owner) {
-                        const editBtn = document.createElement('button');
-                        editBtn.type = 'button';
-                        editBtn.className = 'btn btn-small btn-edit';
-                        editBtn.textContent = 'Редактировать';
-                        editBtn.onclick = function () {
-                            editGarland(garland.id);
-                        };
-
-                        const delBtn = document.createElement('button');
-                        delBtn.type = 'button';
-                        delBtn.className = 'btn btn-small btn-delete';
-                        delBtn.textContent = 'Удалить';
-                        delBtn.onclick = function () {
-                            deleteGarland(garland.id, garland.title);
-                        };
-
-                        tdActions.appendChild(editBtn);
-                        tdActions.appendChild(delBtn);
-                    } else {
-                        tdActions.textContent = '—';
-                    }
-
-                    tr.appendChild(tdTitle);
-                    tr.appendChild(tdBulbs);
-                    tr.appendChild(tdColor);
-                    tr.appendChild(tdDesc);
-                    tr.appendChild(tdAuthor);
-                    tr.appendChild(tdVisibility);
-                    tr.appendChild(tdActions);
-                    tbody.appendChild(tr);
-                }
-            }
-
-            document.getElementById('total-garlands').textContent = String(garlands.length);
-            document.getElementById('total-bulbs').textContent = String(totalBulbs);
+            allGarlands = garlands;
+            renderGarlandTable();
         })
         .catch(function (err) {
             showPageError(err.message || 'Ошибка при загрузке данных');

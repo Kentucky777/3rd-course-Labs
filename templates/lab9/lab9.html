@@ -43,6 +43,29 @@
 
     <div id="page-error" class="page-error" hidden></div>
 
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label for="filter-color">Цветовая схема:</label>
+            <select id="filter-color" onchange="renderGarlandTable()">
+                <option value="">Все схемы</option>
+                <option value="Тёплый белый">Тёплый белый</option>
+                <option value="Разноцветная">Разноцветная</option>
+                <option value="Синий иней">Синий иней</option>
+                <option value="Золотое сияние">Золотое сияние</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filter-visibility">Показать:</label>
+            <select id="filter-visibility" onchange="renderGarlandTable()">
+                <option value="all">Все доступные</option>
+                <option value="public">Только публичные</option>
+                {% if current_user.is_authenticated %}
+                <option value="mine">Только мои</option>
+                {% endif %}
+            </select>
+        </div>
+    </div>
+
     <div class="table-wrap">
         <table class="garlands-table">
             <thead>

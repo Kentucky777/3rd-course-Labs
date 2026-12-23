@@ -146,6 +146,43 @@
     font-weight: 600;
 }
 
+/* Client-side filter bar */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.filter-group label {
+    color: #fff6da;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.filter-group select {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #bfd0df;
+    background: #ffffff;
+    color: #1c2b3a;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
 /* Buttons */
 .btn {
     border: none;
